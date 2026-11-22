@@ -234,7 +234,7 @@ else
 fi
 
 step="trim"
-nix profile wipe-history --profile "$profile" --older-than 7d
+nix-env --profile "$profile" --delete-generations +2
 
 touch "$state/last-ok"
 rm -f "$state/last-error"
