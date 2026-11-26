@@ -119,6 +119,16 @@ in
       '';
     };
 
+    claudeMd = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = content.claudeMd;
+      description = ''
+        Source file linked to ~/.claude/CLAUDE.md. Defaults to ai-stack's built
+        CLAUDE.md; set to a custom path or out-of-store symlink to override, or
+        null to leave ~/.claude/CLAUDE.md unmanaged.
+      '';
+    };
+
     claudeSettings = lib.mkOption {
       type = (pkgs.formats.json { }).type;
       default = { };
@@ -138,7 +148,9 @@ in
       ".pi/agent/extensions".source = content.piExtensions;
       ".pi/agent/skills".source = content.piSkills;
       ".claude/skills".source = content.claudeSkills;
-      ".claude/CLAUDE.md".source = content.claudeMd;
+      ".claude/CLAUDE.md" = lib.mkIf (cfg.claudeMd != null) {
+        source = cfg.claudeMd;
+      };
       ".config/ai/rules.md".source = content.rulesMd;
       ".config/ai/models.md".source = content.modelsMd;
       # cua-driver reads this; telemetry off.

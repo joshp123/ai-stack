@@ -33,6 +33,8 @@
         # The written skills, pi extensions and prompts as store trees
         # (content/default.nix lists the arguments). The modules below use it.
         inherit mkContent;
+        # Atomic jq deep-merge helper for app-owned JSON files (Claude Code, pi, T3).
+        mergeJsonScript = "${./modules/home/ai-profile/merge-json.sh}";
       };
 
       homeManagerModules = {

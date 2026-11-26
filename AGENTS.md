@@ -18,9 +18,9 @@ a system switch. README.md explains the whole flow; read it first.
   The override is for verification only; applying means pushing this repo,
   committing the private repo's `ai-stack` lock bump, and switching. The
   nightly job never moves `ai-stack`.
-- Prompt edits (`docs/agents/*`) are judged on the deployed file: after the
-  switch, `~/.claude/CLAUDE.md` must match
-  `GLOBAL_PREAMBLE.md` + `GLOBAL_CLAUDE_APPENDIX.md`.
+- Prompt edits (`docs/agents/*`) are judged on the built `content.claudeMd`
+  (`GLOBAL_PREAMBLE.md` + `GLOBAL_CLAUDE_APPENDIX.md`), which is the default
+  `programs.ai-profile.claudeMd` unless a consumer overrides it.
 - The tools bundle (`ai-tools/`) holds nix-ai-tools packages and the files
   they ship, nothing written by hand. Written things go in `content/` or a
   module.
