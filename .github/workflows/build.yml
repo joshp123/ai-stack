@@ -8,7 +8,7 @@ on:
   pull_request:
 jobs:
   ai-tools:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@v16
