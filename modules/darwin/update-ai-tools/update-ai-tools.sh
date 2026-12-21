@@ -9,8 +9,9 @@
 # The profile holds only nix-ai-tools packages; skills, prompts and extensions
 # change only when the user switches. Nothing is ever applied to the system. A
 # failed build or check pushes and installs nothing; a failed install leaves the
-# previous profile and apps in place. ai-tools-alert reports failures that
-# persist for three days.
+# previous profile and apps in place. Any failure exits non-zero, and a rerun
+# starts over safely; retrying and alerting belong to the caller (the module's
+# `wrapper` option).
 
 # Site configuration comes from the launchd agent's environment (set by
 # modules/darwin/update-ai-tools.nix); a scratch repo, profile and state
@@ -20,39 +21,34 @@ repo_url="${UPDATE_AI_TOOLS_REPO:?$usage}"
 attr="${UPDATE_AI_TOOLS_ATTR:?$usage}"
 system_attr="${UPDATE_AI_TOOLS_SYSTEM_ATTR:?$usage}"
 extensions_attr="${UPDATE_AI_TOOLS_PI_EXTENSIONS_ATTR:?$usage}"
-upstream_runs="${UPDATE_AI_TOOLS_UPSTREAM_RUNS:?$usage}"
 profile="${UPDATE_AI_TOOLS_PROFILE:-$HOME/.local/state/nix/profiles/ai}"
 state="${AI_TOOLS_STATE:-$HOME/.local/state/ai-tools}"
 checkout="${UPDATE_AI_TOOLS_CHECKOUT:-$state/checkout}"
 applications="${UPDATE_AI_TOOLS_APPLICATIONS:-/Applications}"
 
 mkdir -p "$state"
-[ -f "$state/first-attempt" ] || touch "$state/first-attempt"
 set -o errtrace   # the ERR trap must fire inside functions too
 step="start"
-on_error() {
-  printf '%s: failed (exit %s)\n' "$step" "$1" > "$state/last-error"
-  echo "FAILED at $step" >&2
-}
-trap 'on_error $?' ERR
-trap 'ai-tools-alert || true' EXIT
+trap 'echo "FAILED at $step" >&2' ERR
 
 echo "==> $(date '+%Y-%m-%d %H:%M')"
 
 # Build the bundle, load the written pi extensions into its pi, and build the
 # system configuration, all from one committed revision; every step must
-# succeed before that revision is pushed or installed.
+# succeed before that revision is pushed or installed. The out-links keep the
+# results from Nix's own clean-up, which runs when the disk is low and deletes
+# any build that nothing points at.
 verified_rev=""
 verify() {
   local rev="$1"
   [ "$rev" = "$verified_rev" ] && return 0
   step="build ai-tools ($rev)"
   local out extensions
-  out=$(nix build --no-link --print-out-paths "git+file://$checkout?rev=$rev#$attr")
+  out=$(nix build --out-link "$state/bundle" --print-out-paths "git+file://$checkout?rev=$rev#$attr")
   step="smoke ai-tools ($rev)"
   ai-tools-smoke "$out"
   step="pi extension guard ($rev)"
-  extensions=$(nix build --no-link --print-out-paths "git+file://$checkout?rev=$rev#$extensions_attr")
+  extensions=$(nix build --out-link "$state/extensions" --print-out-paths "git+file://$checkout?rev=$rev#$extensions_attr")
   ai-tools-extension-check "$out" "$extensions"
   step="system build guard ($rev)"
   nix build --no-link "git+file://$checkout?rev=$rev#$system_attr"
@@ -219,23 +215,22 @@ for app in "$profile"/Applications/*.app; do
   echo "Installed $target $(app_version "$target")."
 done
 
-step="model check"
-ai-tools-model-check "$profile"
-
-step="upstream health"
-if created=$(curl --fail --silent --show-error --max-time 30 "$upstream_runs" | jq -r '.workflow_runs[0].created_at // empty'); then
-  if [[ -n "$created" ]] && (( $(date +%s) - $(date -d "$created" +%s) >= 3 * 86400 )); then
-    printf '%s\n' "$created" > "$state/upstream-stale"
-  else
-    rm -f "$state/upstream-stale"
+# The package repo can stop publishing while this job keeps succeeding with old
+# tools, so the run fails when Claude Code, which ships most days, is older than
+# the newest release the previous run saw.
+step="Claude Code is current"
+installed=$("$profile/bin/claude" --version | cut -d ' ' -f 1)
+if [ -f "$state/claude-latest" ]; then
+  expected=$(<"$state/claude-latest")
+  if [ "$(printf '%s\n' "$expected" "$installed" | sort -V | tail -n 1)" != "$installed" ]; then
+    echo "Claude Code is $installed, but $expected was already out at the previous run." >&2
+    false
   fi
-else
-  echo "Could not read nix-ai-tools run history; keeping the previous upstream status." >&2
 fi
+latest=$(curl --fail --silent --show-error --max-time 30 https://downloads.claude.ai/claude-code-releases/latest)
+printf '%s\n' "$latest" > "$state/claude-latest"
 
 step="trim"
 nix-env --profile "$profile" --delete-generations +2
 
-touch "$state/last-ok"
-rm -f "$state/last-error"
 echo "Done."

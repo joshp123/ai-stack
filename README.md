@@ -85,17 +85,15 @@ private repo:
 7. Copy `CuaDriver.app` to `/Applications` when its version differs from the
    profile's: copy it beside the old one, stop the daemon, swap the two by
    renaming, and move the old one to the Trash.
-8. **The model check:** one real "Reply with one word: ok" call each to pi,
-   Codex and Claude Code with their default models (`ai-tools-model-check`).
-   A retired or gated default fails the run, and the three-day alert follows,
-   instead of failing the next time someone uses it.
+8. **The version check:** fail if the installed Claude Code is older than the
+   newest release the previous run saw, so a package repo that stops publishing
+   does not look like a successful update.
 9. Delete profile generations older than a week.
 
 **Default models.** Codex and Claude Code follow the vendor: Codex has no model
 set, so the server's top-ranked model is used; Claude Code uses the `opus`
 alias. pi has no "latest" alias, so its default is one declared pin
-(`programs.ai-profile.defaultModel`), re-applied on every switch and checked
-every night by the model check.
+(`programs.ai-profile.defaultModel`), re-applied on every switch.
 
 If a build or check fails, nothing is pushed or installed. If installing the
 app fails, the previous app stays in place and the profile goes back to the
@@ -104,12 +102,10 @@ tries again the next night. The system configuration is never switched by the
 job; ai-stack and everything else in your lockfile move only by your own
 commits, and reach the machine at your next switch.
 
-**Alerts.** Silent while healthy. When the nightly job has not succeeded for
-three days, or nix-ai-tools' hourly job has had no green run for three days,
-`ai-tools-alert` POSTs JSON once a day to a webhook (for example a Grok Bot
-routine) saying what is broken, since when, and the last error. The URL and
-bearer key come from a file you name (an agenix secret, in the private repo).
-There is no self-repair: fixing is a task a person or agent starts.
+**Failures.** The job exits non-zero and is safe to run again. Set
+`services.update-ai-tools.wrapper` to a command that retries it and tells you
+when it still fails. There is no self-repair: fixing is a task a person or
+agent starts.
 
 **Shell config.** `homeManagerModules.zsh` (starship, plugins,
 `config/zsh/init-public.zsh`) and `homeManagerModules.ghostty` are imported by
@@ -155,8 +151,7 @@ imports = [ inputs.ai-stack.darwinModules.update-ai-tools inputs.ai-stack.darwin
 services.update-ai-tools = {
   enable = true;
   repo = "git@github.com:you/nixos-config.git";
-  upstreamRuns = "https://api.github.com/repos/joshp123/nix-ai-tools/actions/workflows/auto-bump.yml/runs?status=success&per_page=1";
-  alertWebhookFile = config.age.secrets."alert-webhook".path;  # ALERT_WEBHOOK_URL=... and ALERT_WEBHOOK_KEY=...
+  wrapper = [ "/path/to/retry-and-alert" "AI tools" ];  # optional
 };
 programs.codex-defaults.enable = true;
 ```
@@ -202,7 +197,7 @@ content/           lib.mkContent: default.nix (extensions, prompts), skills.nix 
   pi-collections/  one COLLECTION.md per pi skill collection
   openai-skills/   OpenAI's build-macos-apps skills, adapted for pi
 modules/home/      ai-profile.nix (PATH, the written files, JSON merges), zsh.nix, ghostty.nix
-modules/darwin/    update-ai-tools.nix (+ the three scripts), codex-defaults.nix
+modules/darwin/    update-ai-tools.nix (+ its scripts), codex-defaults.nix
 skills/            cross-harness skills
 docs/agents/       global prompts: GLOBAL_PREAMBLE.md and the per-harness appendices, rules.md, models.md
 extensions/        pi extensions: subagent, responses-v2-compaction, progressive-resources, claude-system-prompt-compat
