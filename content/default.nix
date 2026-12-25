@@ -34,6 +34,7 @@ let
     { name = "responses-v2-compaction"; path = ../extensions/responses-v2-compaction; }
     { name = "subagent"; path = ../extensions/subagent; }
     { name = "claude-system-prompt-compat.ts"; path = ../extensions/claude-system-prompt-compat.ts; }
+    { name = "shell-time-limit.ts"; path = ../extensions/shell-time-limit.ts; }
   ] ++ piExtensions;
 in
 {
