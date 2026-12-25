@@ -4,11 +4,11 @@ written_by: ai
 
 # ai-stack
 
-The public half of one AI coding setup: skills, prompts, pi extensions, shell
+The public half of one AI coding setup: skills, pi extensions, shell
 config, and the Nix wiring around the nix-ai-tools packages. Two lanes: the
 nix-ai-tools packages update nightly into a user profile without root;
-everything written here (skills, prompts, extensions, modules) changes only on
-a system switch. README.md explains the whole flow; read it first.
+everything written here (skills, extensions, modules) changes only on a system
+switch. README.md explains the whole flow; read it first.
 
 ## Working here
 
@@ -18,9 +18,6 @@ a system switch. README.md explains the whole flow; read it first.
   The override is for verification only; applying means pushing this repo,
   committing the private repo's `ai-stack` lock bump, and switching. The
   nightly job never moves `ai-stack`.
-- Prompt edits (`docs/agents/*`) are judged on the built `content.claudeMd`
-  (`GLOBAL_PREAMBLE.md` + `GLOBAL_CLAUDE_APPENDIX.md`), which is the default
-  `programs.ai-profile.claudeMd` unless a consumer overrides it.
 - The tools bundle (`ai-tools/`) holds nix-ai-tools packages and the files
   they ship, nothing written by hand. Written things go in `content/` or a
   module.
@@ -34,9 +31,8 @@ a system switch. README.md explains the whole flow; read it first.
   `Applications/`): macOS taints the bundle and Nix can no longer canonicalise
   it. The installed copy is `/Applications/CuaDriver.app`.
 - No inline scripts or content in Nix. Separate files, `builtins.readFile`.
-- No PII: no secrets, tokens, private URLs, usernames in paths, device names.
-  The prompts in `docs/agents/` are the owner's content and
-  may name him; nothing else may.
+- Every site value (repo URL, secret path) is a module option without a default.
+- No PII: no secrets, tokens, private URLs, usernames in paths or device names.
 
 ## Where things go
 
@@ -44,7 +40,6 @@ a system switch. README.md explains the whole flow; read it first.
 | --- | --- |
 | A cross-harness skill | `skills/<name>/SKILL.md`; Claude Code gets it automatically, pi only through a collection in `content/skills.nix`, Codex only through the list there |
 | A pi extension | `extensions/`, then `content/default.nix` |
-| A global prompt change | `docs/agents/` |
 | Which tools are in the bundle | `ai-tools/default.nix` (the package must exist in nix-ai-tools) |
 | A package-owned file the harnesses read (a skill or extension shipped with a tool) | a fixed profile path in `content/`, plus its line in `ai-tools-smoke.sh` |
 | The home and `/etc/codex` wiring | `modules/home/ai-profile.nix`, `modules/darwin/codex-defaults.nix` |

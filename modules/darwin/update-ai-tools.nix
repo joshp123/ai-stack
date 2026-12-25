@@ -3,7 +3,7 @@
 # AI tools bundle, load the system's written pi extensions into its pi, build
 # the system from that commit (the guard: main must always build), push,
 # install the bundle into the user's AI profile and copy CuaDriver.app into
-# /Applications. Only nix-ai-tools packages update this way; skills, prompts and
+# /Applications. Only nix-ai-tools packages update this way; skills and
 # pi extensions change only on a switch. It never touches the system
 # configuration. A failed run exits non-zero; `wrapper` decides what happens then.
 #

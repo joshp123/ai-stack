@@ -1,6 +1,6 @@
 # The AI setup in the home, from the system generation: PATH into the AI tools
-# profile, and the authored files (content/) as Home Manager links, so skills,
-# prompts and pi extensions change only on a switch. The profile itself is
+# profile, and the authored files (content/) as Home Manager links, so skills
+# and pi extensions change only on a switch. The profile itself is
 # installed and updated by update-ai-tools (modules/darwin/update-ai-tools.nix);
 # the few package-owned files inside content/ are links to fixed profile paths,
 # so a tools update never needs a switch either.
@@ -105,8 +105,7 @@ in
       default = "gpt-6.1-sol";
       description = ''
         pi's default model, re-applied on every switch. pi has no "latest" alias,
-        so this is a pin; the nightly model check calls it and alerts when the
-        model is retired or gated.
+        so this is a pin, and nothing checks that the model still exists.
       '';
     };
 
@@ -121,12 +120,8 @@ in
 
     claudeMd = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
-      default = content.claudeMd;
-      description = ''
-        Source file linked to ~/.claude/CLAUDE.md. Defaults to ai-stack's built
-        CLAUDE.md; set to a custom path or out-of-store symlink to override, or
-        null to leave ~/.claude/CLAUDE.md unmanaged.
-      '';
+      default = null;
+      description = "File linked to ~/.claude/CLAUDE.md: a path or an out-of-store symlink. null leaves it unmanaged.";
     };
 
     claudeSettings = lib.mkOption {
@@ -151,8 +146,6 @@ in
       ".claude/CLAUDE.md" = lib.mkIf (cfg.claudeMd != null) {
         source = cfg.claudeMd;
       };
-      ".config/ai/rules.md".source = content.rulesMd;
-      ".config/ai/models.md".source = content.modelsMd;
       # cua-driver reads this; telemetry off.
       ".cua/config.toml".source = ./ai-profile/cua-config.toml;
     };

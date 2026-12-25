@@ -1,5 +1,5 @@
-# Everything written by hand for the three harnesses: skills, pi extensions and
-# the global prompts, as store trees. Home Manager (modules/home/ai-profile.nix)
+# Everything written by hand for the three harnesses, skills and pi extensions, as
+# store trees. Home Manager (modules/home/ai-profile.nix)
 # and nix-darwin (modules/darwin/codex-defaults.nix) link them from the system
 # generation, so they change only on a system switch, never in the nightly
 # tools update.
@@ -33,7 +33,6 @@ let
     { name = "progressive-resources.ts"; path = ../extensions/progressive-resources.ts; }
     { name = "responses-v2-compaction"; path = ../extensions/responses-v2-compaction; }
     { name = "subagent"; path = ../extensions/subagent; }
-    { name = "claude-system-prompt-compat.ts"; path = ../extensions/claude-system-prompt-compat.ts; }
     { name = "shell-time-limit.ts"; path = ../extensions/shell-time-limit.ts; }
   ] ++ piExtensions;
 in
@@ -48,11 +47,4 @@ in
   # The authored extensions alone: what update-ai-tools loads against a new pi
   # before installing it.
   authoredPiExtensions = pkgs.linkFarm "pi-extensions-authored" authoredPiExtensions;
-
-  claudeMd = pkgs.concatText "CLAUDE.md" [
-    ../docs/agents/GLOBAL_PREAMBLE.md
-    ../docs/agents/GLOBAL_CLAUDE_APPENDIX.md
-  ];
-  rulesMd = ../docs/agents/rules.md;
-  modelsMd = ../docs/agents/models.md;
 }

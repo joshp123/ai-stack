@@ -6,7 +6,7 @@
 # extensions into its new pi, and build the system configuration from that
 # commit (the guard: main must always build), push, then install exactly the
 # revision it verified into the AI profile and copy its apps to /Applications.
-# The profile holds only nix-ai-tools packages; skills, prompts and extensions
+# The profile holds only nix-ai-tools packages; skills and extensions
 # change only when the user switches. Nothing is ever applied to the system. A
 # failed build or check pushes and installs nothing; a failed install leaves the
 # previous profile and apps in place. Any failure exits non-zero, and a rerun
