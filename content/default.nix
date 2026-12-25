@@ -33,7 +33,6 @@ let
     { name = "progressive-resources.ts"; path = ../extensions/progressive-resources.ts; }
     { name = "responses-v2-compaction"; path = ../extensions/responses-v2-compaction; }
     { name = "subagent"; path = ../extensions/subagent; }
-    { name = "claude-system-prompt-compat.ts"; path = ../extensions/claude-system-prompt-compat.ts; }
   ] ++ piExtensions;
 in
 {

@@ -20,7 +20,6 @@ an explicit user decision or a demonstrated Pi failure.
 
 ## Structure
 
-- `claude-system-prompt-compat.ts`: narrow Anthropic OAuth prompt compatibility.
 - `progressive-resources.ts`: compact skill catalogue by collection, `load_resources` tool for skills and the optional web/browser tool groups.
 - `responses-v2-compaction/`: compaction for the OpenAI Responses provider.
 - `subagent/index.ts`: six public tools and Pi event bridges.
