@@ -207,3 +207,7 @@ config/            zsh, starship, ghostty
 CI (`.github/workflows/build.yml`) builds `packages.aarch64-darwin.ai-tools` and
 `checks.aarch64-darwin.content` (the written trees with no private additions)
 on every push. The tools come from Cachix; only the layout builds.
+
+---
+
+[For AI agents](https://jjpcodes.com/agents/ai-stack/)
