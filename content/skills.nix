@@ -1,8 +1,8 @@
 # Skill trees for the three harnesses.
 #   pi      curated collections (a COLLECTION.md per directory, read by the
 #           progressive-resources extension), never the whole public tree
-#   Claude  every public skill except anti-slop-output (a plugin provides it),
-#           pi-autoresearch's skills, and the consumer's extra skills
+#   Claude  every public skill, pi-autoresearch's skills, and the consumer's
+#           extra skills
 #   Codex   a fixed list of public skills, served from /etc/codex/skills
 # Package-owned skills (cua-driver, pi-autoresearch) are links into the AI
 # tools profile (inProfile), named here so no store path is read at evaluation
@@ -58,7 +58,7 @@ let
   );
 
   claudeSkills = pkgs.linkFarm "claude-skills" (
-    links "" publicSkills (lib.remove "anti-slop-output" (directoryNames publicSkills))
+    links "" publicSkills (directoryNames publicSkills)
     ++ links "" (inProfile "share/pi-autoresearch/skills")
       [ "autoresearch-create" "autoresearch-finalize" "autoresearch-hooks" ]
     ++ lib.concatMap (dir: links "" dir (directoryNames dir)) extraClaudeSkills

@@ -30,7 +30,7 @@
       lib = {
         # The AI tools bundle for the user profile: packages only (ai-tools/).
         mkAiTools = { system }: import ./ai-tools { inherit nix-ai-tools system; };
-        # The written skills, pi extensions and prompts as store trees
+        # The written skills and pi extensions as store trees
         # (content/default.nix lists the arguments). The modules below use it.
         inherit mkContent;
         # Atomic jq deep-merge helper for app-owned JSON files (Claude Code, pi, T3).
@@ -63,7 +63,6 @@
           { name = "pi-extensions"; path = content.piExtensions; }
           { name = "claude-skills"; path = content.claudeSkills; }
           { name = "codex-skills"; path = content.codexSkills; }
-          { name = "CLAUDE.md"; path = content.claudeMd; }
         ];
     };
 }
