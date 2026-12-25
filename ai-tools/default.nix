@@ -1,7 +1,7 @@
 # The AI tools bundle: the nix-ai-tools packages, as one store path that the
 # nightly update-ai-tools job installs into a user-owned Nix profile without
 # root. It holds packages and the files those packages ship, nothing written
-# by hand: skills, prompts and pi extensions are Home Manager files (content/)
+# by hand: skills and pi extensions are Home Manager files (content/)
 # and change only on a system switch.
 #
 # Built from nix-ai-tools' own packages and nixpkgs, so a nix-ai-tools bump is

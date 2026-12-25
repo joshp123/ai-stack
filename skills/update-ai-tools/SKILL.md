@@ -6,9 +6,8 @@ description: Maintain and update fast-moving AI tools in the Nix workspace. Use 
 # Update AI Tools
 
 AI tools change daily, so updating them is automatic and never touches the
-system configuration. Only nix-ai-tools packages update this way. Skills,
-prompts, pi extensions and the rest of ai-stack change only when Josh switches
-the system. Your job is usually to check that the automation is healthy, or
+system configuration. Only nix-ai-tools packages update this way. Skills, pi
+extensions and the rest of ai-stack change only when Josh switches the system. Your job is usually to check that the automation is healthy, or
 fix the package that broke it.
 
 ## How updates flow
@@ -17,7 +16,7 @@ fix the package that broke it.
    upstream latest every hour and publishes only the bumps that build and load,
    cached on Cachix. Failed bumps are discarded; that package stays on its last
    good version.
-2. `ai-stack` (the setup): skills, prompts, pi extensions, and the wiring
+2. `ai-stack` (the setup): skills, pi extensions, and the wiring
    (`lib.mkAiTools`, the `ai-profile` Home Manager module, the
    `update-ai-tools` nix-darwin module). It is not part of the nightly update:
    a change reaches the machine through a commit that bumps its lock entry and
@@ -56,9 +55,9 @@ lock commit does not hold; the next nightly run moves the lock again.
   gh run list --repo joshp123/nix-ai-tools --workflow auto-bump.yml --limit 5
   gh run view <id> --repo joshp123/nix-ai-tools --log | grep -E "Update |warn:"
   ```
-  A `warn: <pkg> build failed` line names the broken package. Fix its packaging
-  in `nix-ai-tools/pkgs/`, and fix `scripts/auto-bump.sh` if the bump itself is
-  wrong, so future bumps land without help. Push; the next nightly run picks it
+  A `warn: <package> could not be updated` line names the broken package; the
+  error is above it. Fix its packaging in `nix-ai-tools/pkgs/`, and fix
+  `scripts/bump.sh` if the bump itself is wrong, so future bumps land without help. Push; the next nightly run picks it
   up.
 - The machine is behind `nix-ai-tools` main: read
   `~/Library/Logs/update-ai-tools.log`; the `FAILED at <step>` line names the

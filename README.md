@@ -1,7 +1,7 @@
 # ai-stack
 
 One person's complete AI coding setup, as Nix: Claude Code, Codex and pi with
-their skills, prompts, extensions and shell config. The tools themselves update
+their skills, extensions and shell config. The tools themselves update
 every night without root; everything written by hand changes only when you
 switch your system. This repo is the public part. A private repo plugs in the
 secrets, the identity and the private skills.
@@ -11,7 +11,7 @@ secrets, the identity and the private skills.
 | Layer | Repo | Holds |
 | --- | --- | --- |
 | Packages | [nix-ai-tools](https://github.com/joshp123/nix-ai-tools) | The AI CLIs as Nix packages. An hourly CI job bumps each to upstream latest and publishes only the versions that build and load, on Cachix. |
-| The setup | **ai-stack** (this repo) | Skills, agent prompts, pi extensions, shell config, and the wiring: the tools bundle definition, the Home Manager module, Codex's system defaults and the nightly updater. |
+| The setup | **ai-stack** (this repo) | Skills, pi extensions, shell config, and the wiring: the tools bundle definition, the Home Manager module, Codex's system defaults and the nightly updater. |
 | The machine | a private repo (for example `nixos-config`) | Secrets, identity, private skills, which host runs what. It calls into this repo with its own values. |
 
 The line between public and private is "secrets and identity", not "content and
@@ -25,11 +25,11 @@ versus "written by a person or an agent".
 | Lane | What | Changes when |
 | --- | --- | --- |
 | Tools | the nix-ai-tools packages: the CLIs, pi's tool packages, and files a package ships that must match its binary | every night, as you, without root |
-| Everything written | skills, prompts, pi extensions, `CLAUDE.md`, `rules.md`, `models.md`, Codex's defaults, the updater itself, shell config | only when you switch your system |
+| Everything written | skills, pi extensions, Codex's defaults, the updater itself, shell config | only when you switch your system |
 
 **The tools bundle.** `lib.mkAiTools` (`ai-tools/`) builds one store path from
 the nix-ai-tools packages, with nix-ai-tools' own nixpkgs. Nothing written by
-hand is in it, so a skill or prompt commit, or a bump of your system's nixpkgs,
+hand is in it, so a skill commit, or a bump of your system's nixpkgs,
 leaves it byte-for-byte the same.
 
 | Path in the bundle | What |
@@ -45,10 +45,11 @@ leaves it byte-for-byte the same.
 (`~/.local/state/nix/profiles/ai`), never into the system. Changing a user
 profile needs no sudo.
 
-**The written files.** `lib.mkContent` (`content/`) builds the skill trees, the
-pi extensions and the prompts as store paths. `homeManagerModules.ai-profile`
-links them from your Home Manager generation: `~/.pi/agent/{extensions,skills}`,
-`~/.claude/{skills,CLAUDE.md}` and `~/.config/ai/{rules,models}.md`.
+**The written files.** `lib.mkContent` (`content/`) builds the skill trees and
+the pi extensions as store paths. `homeManagerModules.ai-profile` links them from
+your Home Manager generation: `~/.pi/agent/{extensions,skills}` and
+`~/.claude/skills`. Global instructions are yours: set `claudeMd` to a file and
+it is linked to `~/.claude/CLAUDE.md`.
 `darwinModules.codex-defaults` puts Codex's `config.toml` and skills in
 `/etc/codex`. Both are part of the system, so these files change only on a
 switch. The few package files inside those trees (the cua-driver skill,
@@ -88,7 +89,7 @@ private repo:
 8. **The version check:** fail if the installed Claude Code is older than the
    newest release the previous run saw, so a package repo that stops publishing
    does not look like a successful update.
-9. Delete profile generations older than a week.
+9. Keep the last two profile generations and delete the rest.
 
 **Default models.** Codex and Claude Code follow the vendor: Codex has no model
 set, so the server's top-ranked model is used; Claude Code uses the `opus`
@@ -170,7 +171,7 @@ tail ~/Library/Logs/update-ai-tools.log
 nix profile rollback --profile ~/.local/state/nix/profiles/ai  # undo the last tools update
 ```
 
-A skill, prompt or extension change is a commit (to this repo, then a lock bump
+A skill or extension change is a commit (to this repo, then a lock bump
 in yours, or to your private repo) followed by your switch. Undo it like any
 other system change.
 
@@ -193,33 +194,16 @@ its own computer-use engine in ChatGPT.app and uses it natively.
 
 ```
 ai-tools/          lib.mkAiTools: default.nix (the packages), layout.sh (cua-driver's app and skills)
-content/           lib.mkContent: default.nix (extensions, prompts), skills.nix (the three skill trees)
+content/           lib.mkContent: default.nix (extensions), skills.nix (the three skill trees)
   pi-collections/  one COLLECTION.md per pi skill collection
   openai-skills/   OpenAI's build-macos-apps skills, adapted for pi
 modules/home/      ai-profile.nix (PATH, the written files, JSON merges), zsh.nix, ghostty.nix
 modules/darwin/    update-ai-tools.nix (+ its scripts), codex-defaults.nix
 skills/            cross-harness skills
-docs/agents/       global prompts: GLOBAL_PREAMBLE.md and the per-harness appendices, rules.md, models.md
-extensions/        pi extensions: subagent, responses-v2-compaction, progressive-resources, claude-system-prompt-compat
+extensions/        pi extensions: subagent, responses-v2-compaction, progressive-resources
 config/            zsh, starship, ghostty
 ```
 
 CI (`.github/workflows/build.yml`) builds `packages.aarch64-darwin.ai-tools` and
 `checks.aarch64-darwin.content` (the written trees with no private additions)
 on every push. The tools come from Cachix; only the layout builds.
-
-## Rules
-
-- No secrets, tokens, private hostnames or paths with usernames. If it
-  identifies a person or a machine, it belongs in the private repo.
-- No inline scripts or content in Nix: shell, JSON and Markdown live in their
-  own files next to the module.
-- Only nix-ai-tools packages and the files they ship go in the tools bundle.
-  Anything written by hand goes in `content/` or a module, so it changes only
-  on a switch.
-- A fixed path into the profile changes in two places at once: where it is
-  linked (`content/` or `modules/`) and its line in `ai-tools-smoke.sh`.
-- Verify a change from the private repo before committing here, pointing at
-  this checkout: `nix run .#build -- --override-input ai-stack path:/path/to/ai-stack`
-  (the system) and `nix build .#ai-tools --override-input ai-stack path:/path/to/ai-stack`
-  (the bundle).
