@@ -1,6 +1,6 @@
 ---
 name: markdown-converter
-description: Convert documents and files to useful Markdown using the installed markitdown and markit CLIs. Use when converting PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx, .xls), HTML, CSV, JSON, XML, images, audio, ZIP archives, YouTube URLs, or EPubs to Markdown, when choosing between markit and markitdown for better extraction quality, when comparing PDF extraction results, or when OCR may be needed for scanned or image-heavy PDFs.
+description: Convert documents and files to useful Markdown using the installed markitdown and markit CLIs. Use when converting PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx, .xls), HTML, CSV, JSON, XML, images, audio, ZIP archives, YouTube URLs, or EPubs to Markdown, when choosing between markit and markitdown for better extraction quality, or when comparing PDF extraction results.
 ---
 
 # Markdown Converter
@@ -12,8 +12,7 @@ Convert files to useful Markdown using the installed `markitdown` and `markit` C
 - Use `markitdown` first for `.docx`, `.pptx`, `.xlsx`, `.xls`, HTML, CSV, JSON, XML, images, audio, ZIP, YouTube, EPUB, and most non-PDF formats.
 - Use `markitdown` first for email-like, letter-like, or mostly linear-prose PDFs.
 - Use `markit -q` first for table-heavy, form-like, or multi-column PDFs where layout matters.
-- Use `markitdown --use-plugins` for scanned or image-heavy PDFs only when the environment already has a working OpenAI-compatible vision client/model configured for MarkItDown OCR.
-- Fall back to plain `markitdown` and say OCR is unavailable when that OCR configuration is missing.
+- Neither tool does OCR. For a scanned or image-heavy PDF, render the pages to images and read those.
 
 ## Retry Or Compare
 
@@ -33,9 +32,6 @@ markitdown input.pdf > output.md
 
 # Layout-sensitive PDF path
 markit -q input.pdf > output.md
-
-# OCR path, only when OCR is configured
-markitdown --use-plugins input.pdf > output.md
 
 # Compare both on a PDF, then keep the better result
 markitdown input.pdf > /tmp/markitdown.md
